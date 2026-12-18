@@ -1,0 +1,24 @@
+# Upstream trees fetched by fetch_sources.sh (not vendored)
+/circle/
+/ichigojam-firm/
+
+# Build artifacts
+*.o
+*.d
+*.elf
+*.lst
+*.map
+kernel8.img
+# ...except the prebuilt binary shipped in boot/
+!/boot/kernel8.img
+
+# Boot firmware binaries are never committed to this repository
+# (see README: obtain them from the official M5Stack OS image)
+start.elf
+fixup.dat
+bootcode.bin
+*.dtb
+
+# Internal notes (not part of the public repository)
+PUBLISH_CHECKLIST.md
+jig-inquiry-draft.md

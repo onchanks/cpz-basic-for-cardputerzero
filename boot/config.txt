@@ -1,0 +1,16 @@
+# CardputerZero (CM0 / BCM2710, AArch64) - Circle stage1 boot test v3
+# Based on Circle boot/config64.txt: arm_64bit, kernel_address and
+# initial_turbo are taken from it, and kernel=kernel8.img is the
+# setting it specifies for [pi02] / [pi3] class boards.
+# Setting values are unchanged from v2 (minimal configuration).
+# v3 note: bootcode.bin / start.elf / fixup.dat and the CM0 DTB are
+# the files extracted from the M5Stack official CardputerZero OS
+# image (the official image replaces start.elf / fixup.dat with
+# M5Stack's own builds). bcm2710-rpi-cm0.dtb is placed in the root
+# directory; the firmware selects the model-specific DTB by file
+# name automatically, so no device_tree= line is needed here
+# (device_tree= is only for overriding with a custom DTB).
+arm_64bit=1
+kernel_address=0x80000
+initial_turbo=0
+kernel=kernel8.img
