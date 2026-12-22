@@ -59,6 +59,19 @@ static void ijb_service(void);
 #include "io.h"
 #include "system.h"
 #include "sound.h"
+
+// Stage 31: bridge for the TALK speech TU (talk.cpp, which
+// cannot share this TU's headers). PCM ring lives in
+// sound.h; ESC poll and screen output are core services.
+extern "C" {
+unsigned talk_ring_free(void) { return snd_talk_free(); }
+unsigned talk_ring_level(void) { return snd_talk_level(); }
+void talk_ring_push(short s) { snd_talk_push(s); }
+void talk_ring_clear(void) { snd_talk_clear(); }
+int talk_stop_execute(void) { return stopExecute(); }
+void talk_screen_puts(const char* s) { screen_puts((char*)s); }
+void talk_silence_tone(void) { _g.psgtone = 0; }
+}
 #include "ext_ws.h"
 #include "mainc_funcs.h"
 #include "usr.h"

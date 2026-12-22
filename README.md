@@ -85,7 +85,9 @@ make
   `cardputerzero-basic/` 内に持ちます（各ファイル冒頭に変更点の
   説明があります）
 - 同梱の `boot/kernel8.img` は上記手順でビルドしたものと
-  同一です（対応ソースは本リポジトリと固定コミットの上流）
+  同一です（対応ソースは本リポジトリと固定コミットの上流。
+  サイズは 1,011,296 バイトで、TALK コマンド用の音声モデルを
+  内蔵しています）
 
 ## ブート用ファームウェアファイルの用意
 
@@ -164,6 +166,14 @@ FAT32 の microSD のルート直下に、次の6ファイルを置くだけで�
 - サウンド：ES8389 コーデック＋I2S で BEEP/PLAY を再生。
   ウェーブテーブル合成（倍音＋ADSR）で、MML 拡張の
   `@`（楽器切り替え9種）と `V`（音量0〜15）が使えます
+- 音声合成 `TALK`：Koyori-TTS Nano（開発: yossy、話者:
+  つくよみちゃん、非公式）によるオフライン発話。
+  `TALK "KONNICHIWA"` のようにローマ字または半角カナで
+  指定し、内蔵スピーカーから発声します（全角カナ不可）。
+  引数なしで直前の発話を繰り返し、`TALK 1`〜`7` で内蔵
+  サンプル、`TALK 0` で音声利用条件を画面表示、発話中は
+  ESC で中断できます。音量は MML の `V` に追従します
+  （2026-12-23 実機確認済み。利用条件は下記ライセンス節）
 - 起動タイトル「CPZ BASIC 1.0.0」にバッテリー残量％を併記
 - 表示切り替え `SWITCH`（0=内蔵LCD／1=HDMI／2=外付けLCD）と
   別名 `LCD`（0=内蔵／1・2=外付け）。外付け未接続で外付けを
@@ -238,6 +248,27 @@ FAT32 の microSD のルート直下に、次の6ファイルを置くだけで�
 | FatFs（Circle addon 経由で使用） | ChaN の許諾型（表示保持で再配布可） | 全文は `licenses/LICENSE-FatFs.txt` |
 | Raspberry Pi ブートファームウェア | LICENCE.broadcom | 全文は `licenses/LICENCE.broadcom`。本リポジトリにはバイナリ自体を含めていません |
 | ES8389 初期化レジスタ列 | — | Linux カーネルのメインラインドライバ（`sound/soc/codecs/es8389.c`、GPL-2.0）の公開情報を参照してレジスタ値を転記したものです。出典は `kernel.cpp` 内のコメントに明記しています |
+| Koyori-TTS Nano エンジン（`cardputerzero-basic/koyori/src/`） | Apache-2.0 | 開発: yossy。全文は `cardputerzero-basic/koyori/LICENSE`、表示は同 `NOTICE`。公式リポジトリ https://github.com/yossy79/Koyori-TTS-Nano |
+| Koyori-TTS Nano 音声モデル（`cardputerzero-basic/koyori/models/`、話者: つくよみちゃん） | Koyori Model License 1.0 | 全文は `cardputerzero-basic/koyori/models/LICENSE.md`、音声利用条件は同 `NOTICE.md`、第三者表示は同 `THIRD_PARTY_NOTICES.md`。本プロジェクトは非公式です |
+| ローマ字・半角カナ変換器（`cardputerzero-basic/koyori/talk_text.cpp/.h`） | MIT | TalkJam（https://github.com/tomos2027/TalkJam）から取り込み。全文は `cardputerzero-basic/koyori/LICENSE-TalkJam` |
+
+音声合成（TALK）の利用条件と権利表示:
+
+- 音声合成：Koyori-TTS Nano（開発：yossy）／話者：つくよみちゃん
+  （© Rei Yumesaki、本プロジェクトは非公式）
+- 個人利用・電子工作への組み込みだけなら、生成音声の
+  クレジットは不要です
+- 生成音声を含む動画・SNS 投稿等を公開する場合は、視聴者が
+  確認できる場所にソフト名・開発者名・話者名を記載して
+  ください（表記例は上記）
+- 本ソフト／音声モデル自体を再配布する場合は（無償でも）、
+  利用者が必ず目にする場所に利用条件と権利表示を置いて
+  ください。本リポジトリでは本 README と `TALK 0` の画面
+  表示、`cardputerzero-basic/koyori/` 内のライセンス文書で
+  対応しています。同梱の経緯と改変点は同フォルダの
+  `README-CPZ.md` にあります
+- 出力音声の禁止事項（人を批判・攻撃する目的での使用など）は
+  `cardputerzero-basic/koyori/NOTICE.md` に従ってください
 
 お願いと注意:
 
@@ -261,3 +292,5 @@ FAT32 の microSD のルート直下に、次の6ファイルを置くだけで�
 - Circle：Rene Stange 氏ほか Circle contributors
 - ハードウェア情報：M5Stack 公式ドキュメント・PinMap・回路図、
   m5stack/m5stack-linux-dtoverlays
+- 音声合成：Koyori-TTS Nano（yossy 氏、話者つくよみちゃん）、
+  TalkJam（tomos2027 氏、IJM5Stack への TALK 組み込み事例）

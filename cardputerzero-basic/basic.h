@@ -130,6 +130,7 @@ S_INLINE void IJB_poke(int ad, int n);
 S_INLINE int IJB_usr(int ad, int n);
 S_INLINE int IJB_switch(int mode); // stage 22: 0=internal LCD, 1=HDMI, 2=external LCD; 0 = unavailable/out of range (stage 26)
 S_INLINE int IJB_lcd(int mode); // 1.2b32; stage 22: LCD alias, 0=internal, 1/2=external; 0 = unavailable/out of range (stage 26)
+extern "C" void IJB_talk(const char* text, int example); // stage 31: text, or example 0=terms/-1=repeat/1-7 (talk.cpp)
 #ifndef NO_KBD_COMMAND
 S_INLINE void IJB_kbd(uint mode); // 1.5b1
 #ifdef VERSION15
@@ -446,6 +447,7 @@ S_INLINE void command_ok();
 
 S_INLINE void command_switch(); // stage 22: SWITCH 0/1/2 display select
 S_INLINE void command_lcd(); // stage 22: LCD alias (old 0/1 numbering)
+S_INLINE void command_talk(); // stage 31: TALK speech (Koyori-TTS Nano)
 //#ifndef NO_KBD_COMMAND
 #ifdef VERSION15
 S_INLINE void command_kbd();
@@ -653,6 +655,7 @@ int basic_execute(char* commandline) {
 			case TOKEN_UART:	command_uart();							break;
 			case TOKEN_LCD:		command_switch();						break; // SWITCH keyword (stage 22 numbering)
 			case TOKEN_LCD_ALIAS:	command_lcd();						break; // LCD alias (stage 22)
+			case TOKEN_TALK:	command_talk();							break; // TALK speech (stage 31)
 			case TOKEN_HELP:	command_help();							break;
 			case TOKEN_LIST:	command_list();							break;
 //#ifndef NO_KBD_COMMAND
@@ -3036,6 +3039,30 @@ S_INLINE void command_play() {
 	}
 	psg_playMML(mml);
 	token_end();
+}
+
+// Stage 31: TALK speech synthesis (Koyori-TTS Nano),
+// TalkJam-compatible surface: TALK "KONNICHIWA" (romaji or
+// half-width kana string), bare TALK repeats the last
+// utterance, TALK 1-7 plays a built-in example, TALK 0
+// shows the voice terms on screen. Blocks until speech
+// ends; ESC aborts. Implementation in talk.h.
+S_INLINE void command_talk() {
+	int code = token_getCode(); // ELSE対策 1.2b61
+	token_back();
+	if (code == TOKEN_NULL || code == TOKEN_ELSE) {
+		token_end();
+		IJB_talk(NULL, -1);
+		return;
+	}
+	int16 n = token_expression();
+	IJB_ERR_CHK();
+	token_end();
+	if (n >= OFFSET_RAMROM) {
+		IJB_talk((char*)(ram + n - OFFSET_RAMROM), 0);
+	} else {
+		IJB_talk(NULL, n);
+	}
 }
 
 S_INLINE void command_beep() {

@@ -950,10 +950,63 @@ static int snd_voice_next(struct snd_voice* v) {
 // (128 frames, about 2.7 ms), and repeated notes of the
 // same pitch merge into one, because the core moves
 // psgtone directly from one note to the next.
+// ----------------------------------------------------------------
+// Stage 31: TALK speech PCM ring (Koyori-TTS Nano, 24 kHz
+// mono int16). The TALK command (talk.h) synthesizes
+// synchronously and pushes blocks here, waiting for room
+// while pumping ijb_service(); snd_fill_pcm() below drains
+// the ring at 24 kHz with linear interpolation up to the
+// 48 kHz stream and mixes it over the synth voice. Speech
+// level follows the MML V master volume: at the default
+// V10 the near-full-scale engine output is halved (peak
+// about 16000), V15 reaches about 1.125x with clamping.
+// The ring is static BSS (16 KB), never on the stack.
+#define SND_TALK_RING_SIZE 8192	// power of two, 24 kHz samples
+static short snd_talk_ring[SND_TALK_RING_SIZE];
+static volatile unsigned snd_talk_head;	// write index (TALK side)
+static volatile unsigned snd_talk_tail;	// read index (fill side)
+static int snd_talk_prev;	// interpolation: previous sample
+static int snd_talk_phase;	// 0 = take new sample, 1 = midpoint
+
+static unsigned snd_talk_level() {
+	return (snd_talk_head - snd_talk_tail) & (SND_TALK_RING_SIZE - 1);
+}
+static unsigned snd_talk_free() {
+	return SND_TALK_RING_SIZE - 1 - snd_talk_level();
+}
+static void snd_talk_clear() {
+	snd_talk_tail = snd_talk_head;
+	snd_talk_prev = 0;
+	snd_talk_phase = 0;
+}
+// Push one sample; caller must have checked snd_talk_free().
+static void snd_talk_push(short s) {
+	snd_talk_ring[snd_talk_head & (SND_TALK_RING_SIZE - 1)] = s;
+	snd_talk_head++;
+}
+
 static unsigned snd_fill_pcm(short* buf, unsigned nFrames) {
 	snd_voice_set_tone(&snd_voices[0], _g.psgtone);
 	for (unsigned i = 0; i < nFrames; i++) {
 		int s = snd_voice_next(&snd_voices[0]);
+		if (snd_talk_level() > 0 || snd_talk_phase) {
+			int t;
+			if (!snd_talk_phase) {
+				t = snd_talk_ring[snd_talk_tail & (SND_TALK_RING_SIZE - 1)];
+				snd_talk_tail++;
+				snd_talk_prev = t;
+				snd_talk_phase = 1;
+			} else {
+				int next = snd_talk_level() > 0
+					? snd_talk_ring[snd_talk_tail & (SND_TALK_RING_SIZE - 1)]
+					: snd_talk_prev;
+				t = (snd_talk_prev + next) / 2;
+				snd_talk_phase = 0;
+			}
+			s += t * snd_master_vol / SND_GAIN_MAX / 2;
+			if (s > 32767) s = 32767;
+			if (s < -32768) s = -32768;
+		}
 		buf[2 * i] = (short)s;
 		buf[2 * i + 1] = (short)s;
 	}

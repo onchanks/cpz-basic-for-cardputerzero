@@ -1,0 +1,15 @@
+{
+  "checkpoint": "Fw_2500",
+  "sample_rate": 24000,
+  "hop": 128,
+  "features": 18,
+  "max_phones": 64,
+  "channels": 96,
+  "blocks": 8,
+  "points": 5,
+  "pca": 48,
+  "fft": 512,
+  "variant": "F2",
+  "checkpoint_sha256": "61f95a47fcd6a93eda744ef754336fa264ffd33fb07677acca0c82760d088acb",
+  "model_inc_sha256_lf": "7c1ce35470777dc89b50edaf0721fd240206ec1b26f4c952e71b54422752512f"
+}

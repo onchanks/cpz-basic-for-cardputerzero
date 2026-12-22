@@ -1,5 +1,10 @@
 #
-# Makefile - CardputerZero CPZ BASIC (stage 28: PbHub commands
+# Makefile - CardputerZero CPZ BASIC (stage 31: TALK speech
+# synthesis - Koyori-TTS Nano (yossy, voice Tsukuyomi-chan)
+# bundled under koyori/, TalkJam-compatible TALK command;
+# stage 30: external LCD wiring matched to prior art
+# (RESET=pin5, DC=pin3, LED=pin1); stage 29: defensive EXT
+# output re-assert; stage 28: PbHub commands
 # re-select Grove I2C mode on every call - pbhub_present()
 # returned early on a cached version without grove_use_i2c(),
 # so after any PRINT flipped the Grove pins to UART
@@ -136,7 +141,17 @@
 
 CIRCLEHOME = ../circle
 
-OBJS	= main.o kernel.o ijb.o
+# Stage 31: Koyori-TTS Nano is C++ with <string>/<vector>, so
+# the app objects need the C++ standard library headers and
+# libstdc++ (Circle's STDLIB_SUPPORT level 3). The Circle
+# libraries themselves stay as built. libm is only added by
+# Rules.mk at level 1, so add it explicitly here.
+STDLIB_SUPPORT = 3
+EXTRALIBS += "$(shell aarch64-none-elf-gcc -print-file-name=libm.a)"
+
+OBJS	= main.o kernel.o ijb.o talk.o \
+	  koyori/src/koyori.o koyori/src/KoyoriVoice.o \
+	  koyori/src/frontend/reading.o koyori/talk_text.o
 
 LIBS	= $(CIRCLEHOME)/addon/SDCard/libsdcard.a \
 	  $(CIRCLEHOME)/addon/fatfs/libfatfs.a \
