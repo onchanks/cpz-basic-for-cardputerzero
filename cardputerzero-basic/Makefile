@@ -1,5 +1,6 @@
 #
-# Makefile - CardputerZero CPZ BASIC (stage 31: TALK speech
+# Makefile - CardputerZero CPZ BASIC (stage 32: program area
+# enlarged 8192 -> 16384 bytes; stage 31: TALK speech
 # synthesis - Koyori-TTS Nano (yossy, voice Tsukuyomi-chan)
 # bundled under koyori/, TalkJam-compatible TALK command;
 # stage 30: external LCD wiring matched to prior art

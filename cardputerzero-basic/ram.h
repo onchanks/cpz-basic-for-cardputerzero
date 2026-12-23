@@ -12,6 +12,13 @@
 // LINEBUF, I2CBUF) shift up by 7168 bytes, and so do their
 // BASIC-visible addresses (e.g. the key state byte moves from
 // #1002 to #2C02). The LIST area itself still starts at #C00.
+//
+// CardputerZero port note (stage 32): SIZE_RAM_LIST enlarged
+// again to (16384 + 2) for a 16384-byte program area. LIST now
+// spans #C00-#4BFF, and the regions after it shift up by
+// another 8192 bytes (key state #2C02 -> #4C02, LINEBUF
+// #2C82 -> #4C82, I2CBUF #2D4A -> #4D4A). SIZE_RAM is now
+// 18048 bytes.
 // ----------------------------------------------------------------
 
 // IchigoJam RAM
@@ -28,7 +35,7 @@
 #define SIZE_RAM_PCG (SIZE_PCG * 8) // 0x100
 #define SIZE_RAM_VAR ((102 + 26) * 2) // 0x100
 #define SIZE_RAM_VRAM (32 * 24) // 0x300
-#define SIZE_RAM_LIST (8192 + 2) // 0x2002 (CardputerZero: 1024 -> 8192, see note at top)
+#define SIZE_RAM_LIST (16384 + 2) // 0x4002 (CardputerZero: 1024 -> 8192 -> 16384, see notes at top)
 //#define SIZE_RAM_KEYBUF 32 // 1.1b14 16->32
 //#define SIZE_RAM_KEYBUF 128 // 1.2b9 32->128, 1.2b56 130にしたい
 //#define SIZE_RAM_KEYBUF 66 // 1.2.3 128だった -> 1.2b57 64 (62文字) -> 1.3b2 66 (64文字)

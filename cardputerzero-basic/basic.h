@@ -52,6 +52,14 @@
 // keeping the previous display; only the no-argument
 // SWITCH cycle still skips an unavailable panel.
 //
+// CardputerZero port note (stage 32): IJB_SIZEOF_LIST is now
+// (16384 + 2), enlarging the program area from 8192 to 16384
+// bytes (?FREE() reports 16384). _g.listsize is int16, so
+// 16384 stays well under the 32767 ceiling. The matching
+// SIZE_RAM_LIST change is in this port's ram.h; regions after
+// LIST shift up by another 8192 bytes (key state #2C02 ->
+// #4C02). storage.h's text buffer was doubled to match.
+//
 // CardputerZero port note (stage 24): no basic.h code
 // changed for the EXT connector ports 13-16. The dispatch
 // and the external-LCD conflict errors live in io.h, the
@@ -79,7 +87,7 @@
 #define IJB_ERR_RETURN() return
 #endif
 
-#define IJB_SIZEOF_LIST (8192 + 2) // uint8 (CardputerZero: 1024 -> 8192, see note at top)
+#define IJB_SIZEOF_LIST (16384 + 2) // uint8 (CardputerZero: 1024 -> 8192 -> 16384, see notes at top)
 
 #define IJB_SIZEOF_VAR 26 // uint16 A-Z
 #define IJB_SIZEOF_ARRAY 102 // uint16 0.9.9-rc6 (101 -> 102)

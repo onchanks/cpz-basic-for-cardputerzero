@@ -40,11 +40,12 @@
 #ifndef __STORAGE_H__
 #define __STORAGE_H__
 
-// Upper bound for one slot's text. An 8192-byte program
-// needs at most ~19 KB of text (each stored line adds its
-// number, a space and a CRLF on top of its body bytes).
-// A file that does not fit is reported as a file error.
-#define IJB_TEXT_MAX 24576
+// Upper bound for one slot's text. A 16384-byte program
+// (stage 32; 8192 before) needs at most ~38 KB of text
+// (each stored line adds its number, a space and a CRLF on
+// top of its body bytes). A file that does not fit is
+// reported as a file error.
+#define IJB_TEXT_MAX 49152
 
 static uint8 ijb_textbuf[IJB_TEXT_MAX];
 static uint16 ijb_imgbuf[IJB_SIZEOF_LIST / 2];

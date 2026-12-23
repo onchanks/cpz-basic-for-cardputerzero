@@ -31,11 +31,11 @@ static void ijb_service(void);
 // Stage 4: include this port's ram.h before the remaining core
 // headers (it needs ichigojam-stddef.h's types, hence this
 // position). It is a copy of the core's ram.h with
-// SIZE_RAM_LIST enlarged to (8192 + 2); once its include guard
+// SIZE_RAM_LIST enlarged to (16384 + 2); once its include guard
 // is set, the core's own ram.h (included by screen.h and
 // basic.h below) is skipped, so the enlarged layout applies to
 // the whole translation unit. This port's basic.h (a copy with
-// IJB_SIZEOF_LIST (8192 + 2)) is likewise picked up instead of
+// IJB_SIZEOF_LIST (16384 + 2)) is likewise picked up instead of
 // the core's, because this file's directory is searched first
 // for quoted includes.
 #include "ram.h"
